@@ -1,0 +1,115 @@
+<div class="page-section fade-in" *ngIf="!loading">
+  <!-- Back button -->
+  <button (click)="goBack()" class="btn-back" id="back-btn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+    Back to Tickets
+  </button>
+
+  <!-- Error state -->
+  <div *ngIf="error" class="alert alert-error">⚠️ {{ error }}</div>
+
+  <!-- Ticket Details -->
+  <div *ngIf="ticket" class="ticket-detail-card">
+    <div class="td-header">
+      <div class="td-title-row">
+        <h2>{{ ticket.title }}</h2>
+        <span class="badge" [ngClass]="getStatusBadgeClass(ticket.status)">{{ ticket.status }}</span>
+      </div>
+      <div class="td-meta">
+        <span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Created {{ ticket.created | date:'medium' }}
+        </span>
+        <span *ngIf="ticket.updated">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          Updated {{ ticket.updated | date:'medium' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="td-description">
+      <h3>Description</h3>
+      <p>{{ ticket.description }}</p>
+    </div>
+
+    <!-- Assignment Details (for Agents) -->
+    <div class="td-assignment-meta" *ngIf="isAgent && (ticket.assignedBy || ticket.notes)">
+      <div class="meta-item" *ngIf="ticket.assignedBy">
+        <strong>Assigned By:</strong> {{ ticket.assignedBy }}
+      </div>
+      <div class="meta-item" *ngIf="ticket.notes">
+        <strong>Admin Notes:</strong> {{ ticket.notes }}
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success">✅ {{ success }}</div>
+
+  <!-- Response Form (for Agents) -->
+  <div class="agent-response-section" *ngIf="isAgent">
+    <h3>Add a Response</h3>
+    <form [formGroup]="responseForm" (ngSubmit)="addResponse()">
+      <div class="form-group">
+        <textarea formControlName="content" placeholder="Type your response to the customer..." rows="5"></textarea>
+        <span *ngIf="responseForm.get('content')?.errors?.['required'] && responseForm.get('content')?.touched" class="error-text">Response is required</span>
+        <span *ngIf="responseForm.get('content')?.errors?.['minlength'] && responseForm.get('content')?.touched" class="error-text">Response must be at least 10 characters</span>
+      </div>
+      <div class="form-actions" style="display: flex; gap: 12px; margin-top: 16px;">
+        <button type="submit" class="btn btn-primary" [disabled]="responseForm.invalid">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          Send Response
+        </button>
+        <button *ngIf="ticket.status !== 'Resolved'" type="button" class="btn btn-success" (click)="resolveTicket()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Resolve Ticket
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Responses -->
+  <div class="responses-section">
+    <h3 class="responses-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      Agent Responses
+    </h3>
+
+    <div *ngIf="responses.length === 0" class="empty-state">
+      <div class="empty-icon">💬</div>
+      <h3>No responses yet</h3>
+      <p>Our support team will respond to your ticket soon</p>
+    </div>
+
+    <div class="responses-list">
+      <div *ngFor="let r of responses" class="response-card" [id]="'response-' + r.id">
+        <div class="rc-header">
+          <div class="agent-avatar">{{ r.agentName[0]?.toUpperCase() }}</div>
+          <div>
+            <p class="agent-name">{{ r.agentName }}</p>
+            <time class="response-time">{{ r.createdAt | date:'medium' }}</time>
+          </div>
+          <span class="agent-badge-label">Support Agent</span>
+        </div>
+        <div class="rc-content">{{ r.content }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading state -->
+<div *ngIf="loading" class="loading-state">
+  <div class="spinner"></div>
+  <p>Loading ticket details...</p>
+</div>

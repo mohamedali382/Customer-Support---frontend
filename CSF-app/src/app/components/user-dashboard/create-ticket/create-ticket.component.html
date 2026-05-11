@@ -1,0 +1,53 @@
+<div class="page-section fade-in">
+  <div class="section-header">
+    <div>
+      <h2>Create Support Ticket</h2>
+      <p class="section-sub">Describe your issue and our team will help you</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div *ngIf="error"   class="alert alert-error">⚠️ {{ error }}</div>
+    <div *ngIf="success" class="alert alert-success">✅ Ticket created successfully! Redirecting...</div>
+
+    <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="ticket-title">Title</label>
+        <input
+          id="ticket-title"
+          type="text"
+          formControlName="title"
+          placeholder="Brief summary of your issue (e.g. Cannot log in to my account)"
+          [class.is-invalid]="submitted && f['title'].errors"
+        />
+        <span *ngIf="submitted && f['title'].errors?.['required']" class="error-text">Title is required</span>
+        <span *ngIf="submitted && f['title'].errors?.['minlength']" class="error-text">Title must be at least 5 characters</span>
+      </div>
+
+      <div class="form-group">
+        <label for="ticket-desc">Description</label>
+        <textarea
+          id="ticket-desc"
+          formControlName="description"
+          placeholder="Provide as much detail as possible: what happened, what you expected, and any steps to reproduce."
+          rows="8"
+          [class.is-invalid]="submitted && f['description'].errors"
+        ></textarea>
+        <span *ngIf="submitted && f['description'].errors?.['required']" class="error-text">Description is required</span>
+        <span *ngIf="submitted && f['description'].errors?.['minlength']" class="error-text">Description must be at least 10 characters</span>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading" id="submit-ticket-btn">
+          <svg *ngIf="!loading" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          {{ loading ? 'Creating...' : 'Submit Ticket' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="router.navigate(['/dashboard/tickets'])">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

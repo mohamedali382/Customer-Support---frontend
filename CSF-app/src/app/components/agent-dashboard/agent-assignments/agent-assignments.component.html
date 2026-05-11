@@ -1,0 +1,122 @@
+<div class="page-section fade-in">
+  <div class="section-header">
+    <div>
+      <h2>My Assigned Tickets</h2>
+      <p class="section-sub">Respond to and resolve your assigned support tickets</p>
+    </div>
+  </div>
+
+  <div *ngIf="error"   class="alert alert-error">⚠️ {{ error }}</div>
+  <div *ngIf="success" class="alert alert-success">✅ {{ success }}</div>
+
+  <!-- Loading / resolving agent profile -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading your assignments...</p>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!loading && assignments.length === 0 && !error" class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No assignments yet</h3>
+    <p>Tickets assigned to you will appear here</p>
+  </div>
+
+  <!-- Assignment Cards -->
+  <div *ngIf="!loading && assignments.length > 0" class="assignments-list">
+    <div *ngFor="let a of assignments" class="assignment-card" [id]="'assignment-' + a.id">
+      <div class="ac-header">
+        <div class="ac-info">
+          <h3 class="ac-ticket-title">{{ getTicketDisplay(a) }}</h3>
+          <p class="ac-ticket-id">ID: #{{ a.ticketId }}</p>
+        </div>
+        <div class="ac-badges">
+          <span class="badge" [class.badge-inprogress]="a.isActive" [class.badge-resolved]="!a.isActive">
+            {{ a.isActive ? 'Active' : 'Resolved' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="ac-description" style="margin: 12px 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; background: rgba(0,0,0,0.1); padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--accent);">
+        <p style="margin: 0;">{{ getTicketDescription(a) }}</p>
+      </div>
+
+      <div class="ac-meta">
+        <span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Assigned {{ a.assignedAt | date:'medium' }}
+        </span>
+        <span *ngIf="a.assignedBy">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          By {{ a.assignedBy }}
+        </span>
+        <span *ngIf="a.resolvedAt">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Resolved {{ a.resolvedAt | date:'medium' }}
+        </span>
+      </div>
+
+      <div *ngIf="a.notes" class="ac-notes">
+        <span class="notes-label">Admin Notes:</span>
+        <p>{{ a.notes }}</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="ac-actions">
+        <a [routerLink]="['/agent/ticket', a.ticketId]" class="btn btn-secondary btn-sm" [id]="'view-details-' + a.id" style="background: var(--bg-secondary); border-color: var(--border);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          View Details
+        </a>
+
+        <ng-container *ngIf="a.isActive">
+          <button (click)="toggleResponseForm(a.id)" class="btn btn-secondary btn-sm" [id]="'reply-btn-' + a.id">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            {{ showResponseForm[a.id] ? 'Cancel Reply' : 'Add Response' }}
+          </button>
+          <button (click)="resolveTicket(a)" class="btn btn-success btn-sm" [id]="'resolve-btn-' + a.id">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Resolve Ticket
+          </button>
+        </ng-container>
+      </div>
+
+      <!-- Response Form -->
+      <div *ngIf="showResponseForm[a.id]" class="response-form-wrap" [id]="'response-form-' + a.id">
+        <h4>Your Response</h4>
+        <form [formGroup]="responseForm">
+          <div class="form-group">
+            <textarea
+              formControlName="content"
+              placeholder="Type your response to the customer here..."
+              rows="5"
+            ></textarea>
+            <span *ngIf="responseForm.get('content')?.errors?.['required'] && responseForm.get('content')?.touched" class="error-text">Response is required</span>
+            <span *ngIf="responseForm.get('content')?.errors?.['minlength'] && responseForm.get('content')?.touched" class="error-text">Response must be at least 10 characters</span>
+          </div>
+          <div class="form-actions">
+            <button type="button" (click)="addResponse(a)" class="btn btn-primary btn-sm"
+              [disabled]="responseForm.invalid" [id]="'send-response-' + a.id">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              Send Response
+            </button>
+            <button type="button" (click)="toggleResponseForm(a.id)" class="btn btn-secondary btn-sm">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

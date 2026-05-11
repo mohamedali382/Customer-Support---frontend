@@ -1,0 +1,44 @@
+{
+  "/api/auth": {
+    "target": "http://localhost:5041",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/api/ticket-responses": {
+    "target": "http://localhost:5274",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/api/ticket": {
+    "target": "http://localhost:5006",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/api/notifications": {
+    "target": "http://localhost:5284",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/api/agents": {
+    "target": "http://localhost:5274",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/api/assignments": {
+    "target": "http://localhost:5274",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/api/reports": {
+    "target": "http://localhost:5209",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}

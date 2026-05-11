@@ -1,0 +1,100 @@
+<div class="page-section fade-in">
+  <div class="section-header">
+    <div>
+      <h2>Manage Agents</h2>
+      <p class="section-sub">Create and manage support agents</p>
+    </div>
+    <button (click)="showAddForm = !showAddForm" class="btn btn-primary btn-sm" id="toggle-add-agent-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line *ngIf="!showAddForm" x1="12" y1="5" x2="12" y2="19"/><line *ngIf="!showAddForm" x1="5" y1="12" x2="19" y2="12"/>
+        <line *ngIf="showAddForm" x1="18" y1="6" x2="6" y2="18"/><line *ngIf="showAddForm" x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+      {{ showAddForm ? 'Cancel' : 'Add Agent' }}
+    </button>
+  </div>
+
+  <div *ngIf="error"   class="alert alert-error">⚠️ {{ error }}</div>
+  <div *ngIf="success" class="alert alert-success">✅ {{ success }}</div>
+
+  <!-- Add Agent Form -->
+  <div *ngIf="showAddForm" class="form-card" id="add-agent-form">
+    <h3>New Agent</h3>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" [(ngModel)]="newAgent.name" placeholder="Jane Smith" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" [(ngModel)]="newAgent.email" placeholder="jane@company.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" [(ngModel)]="newAgent.password" placeholder="Secure password" />
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" [(ngModel)]="newAgent.phoneNumber" placeholder="+1 234 567 8900" />
+      </div>
+      <div class="form-group form-group-full">
+        <label>Department</label>
+        <input type="text" [(ngModel)]="newAgent.department" placeholder="e.g. Technical Support, Billing..." />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button (click)="createAgent()" class="btn btn-primary" id="create-agent-btn">Create Agent</button>
+      <button (click)="showAddForm = false" class="btn btn-secondary">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>Loading agents...</p></div>
+
+  <!-- Empty -->
+  <div *ngIf="!loading && agents.length === 0 && !error" class="empty-state">
+    <div class="empty-icon">👥</div>
+    <h3>No agents yet</h3>
+    <p>Add your first support agent to get started</p>
+  </div>
+
+  <!-- Agents Table -->
+  <div *ngIf="!loading && agents.length > 0" class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Agent</th>
+          <th>Department</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let agent of agents" [id]="'agent-row-' + agent.id">
+          <td>
+            <div class="agent-cell">
+              <div class="agent-avatar-sm">{{ agent.name[0]?.toUpperCase() }}</div>
+              <div>
+                <p class="agent-name">{{ agent.name }}</p>
+                <p class="agent-email">{{ agent.email }}</p>
+              </div>
+            </div>
+          </td>
+          <td>{{ agent.department }}</td>
+          <td>{{ agent.phoneNumber }}</td>
+          <td>
+            <select class="status-select" [(ngModel)]="agent.status"
+              (change)="updateAgentStatus(agent, agent.status)">
+              <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+            </select>
+          </td>
+          <td>{{ agent.createdAt | date:'mediumDate' }}</td>
+          <td>
+            <button (click)="deleteAgent(agent.id)" class="btn btn-danger btn-sm" [id]="'delete-agent-' + agent.id">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

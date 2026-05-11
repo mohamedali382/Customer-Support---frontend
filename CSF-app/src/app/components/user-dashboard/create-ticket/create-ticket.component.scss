@@ -1,0 +1,25 @@
+.page-section { max-width: 680px; }
+
+.section-header {
+  margin-bottom: 24px;
+  h2 { font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .section-sub { font-size: 14px; color: var(--text-muted); }
+}
+
+.form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  form { display: flex; flex-direction: column; gap: 20px; }
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  padding-top: 4px;
+}

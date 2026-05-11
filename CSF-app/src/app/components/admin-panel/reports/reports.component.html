@@ -1,0 +1,136 @@
+<div class="reports-container">
+  <div class="page-header">
+    <h2>System Reports</h2>
+    <p>Overview of ticketing activity and agent performance.</p>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading reports...</p>
+  </div>
+
+  <div *ngIf="error" class="error-alert">
+    {{ error }}
+  </div>
+
+  <ng-container *ngIf="report && !loading">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="card">
+        <div class="card-icon blue">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Total Tickets</h3>
+          <p class="stat">{{ report.totalTickets }}</p>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-icon yellow">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Open</h3>
+          <p class="stat">{{ report.openTickets }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon purple">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Assigned</h3>
+          <p class="stat">{{ report.assignedTickets }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon green">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Resolved</h3>
+          <p class="stat">{{ report.resolvedTickets }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon orange">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Avg Resolution Time</h3>
+          <p class="stat">{{ report.averageResolutionHours | number:'1.1-2' }}h</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Agent Performance Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Agent Performance</h3>
+        </div>
+        <div class="panel-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Agent Name</th>
+                <th>Resolved Count</th>
+                <th>Avg Resolution (Hrs)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let agent of report.agentPerformance">
+                <td>{{ agent.agentName }}</td>
+                <td><span class="badge blue-badge">{{ agent.resolvedCount }}</span></td>
+                <td>{{ agent.averageResolutionHours | number:'1.1-2' }}h</td>
+              </tr>
+              <tr *ngIf="!report.agentPerformance.length">
+                <td colspan="3" class="empty-state">No agent performance data available.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Daily Tickets Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Daily Tickets Trend</h3>
+        </div>
+        <div class="panel-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Tickets Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let day of report.dailyTickets">
+                <td>{{ day.date | date:'mediumDate' }}</td>
+                <td><span class="badge purple-badge">{{ day.count }}</span></td>
+              </tr>
+              <tr *ngIf="!report.dailyTickets.length">
+                <td colspan="2" class="empty-state">No daily tickets data available.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,58 @@
+<div class="page-section fade-in">
+  <div class="section-header">
+    <div>
+      <h2>My Tickets</h2>
+      <p class="section-sub">Track all your support requests</p>
+    </div>
+    <a routerLink="/dashboard/create-ticket" class="btn btn-primary btn-sm" id="new-ticket-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New Ticket
+    </a>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading your tickets...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="alert alert-error">⚠️ {{ error }}</div>
+
+  <!-- Empty -->
+  <div *ngIf="!loading && tickets.length === 0 && !error" class="empty-state">
+    <div class="empty-icon">🎫</div>
+    <h3>No tickets yet</h3>
+    <p>Create your first support ticket to get help from our team</p>
+    <a routerLink="/dashboard/create-ticket" class="btn btn-primary btn-sm">Create Ticket</a>
+  </div>
+
+  <!-- Tickets Grid -->
+  <div *ngIf="!loading && tickets.length > 0" class="tickets-grid">
+    <a *ngFor="let ticket of tickets"
+       [routerLink]="['/dashboard/ticket', ticket.id]"
+       class="ticket-card"
+       [id]="'ticket-' + ticket.id">
+      <div class="tc-header">
+        <h3 class="tc-title">{{ ticket.title }}</h3>
+        <span class="badge" [ngClass]="getStatusBadgeClass(ticket.status)">
+          {{ ticket.status }}
+        </span>
+      </div>
+      <p class="tc-desc">{{ ticket.description }}</p>
+      <div class="tc-footer">
+        <span class="tc-meta">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Created {{ ticket.created | date:'mediumDate' }}
+        </span>
+        <span *ngIf="ticket.updated" class="tc-meta">
+          Updated {{ ticket.updated | date:'shortDate' }}
+        </span>
+      </div>
+    </a>
+  </div>
+</div>
