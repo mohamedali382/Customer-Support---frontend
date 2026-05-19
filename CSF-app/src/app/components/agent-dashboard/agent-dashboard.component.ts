@@ -51,7 +51,7 @@ export class AgentDashboardComponent implements OnInit {
   }
 
   markAsRead(notification: Notification): void {
-    this.notificationService.markAsRead(notification.id).subscribe({
+    this.notificationService.markAsRead(Number(notification.id)).subscribe({
       next: () => {
         this.notificationService.refreshNotifications();
         this.closeNotifications();

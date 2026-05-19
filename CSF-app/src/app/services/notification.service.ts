@@ -42,12 +42,12 @@ export class NotificationService implements OnDestroy {
     return this.http.get<NotificationsResponse>(this.notificationApiUrl);
   }
 
-  markAsRead(notificationId: string): Observable<any> {
-    return this.http.put(`${this.notificationApiUrl}/${notificationId}/read`, {});
+  markAsRead(notificationId: number): Observable<any> {
+    return this.http.patch(`${this.notificationApiUrl}/${notificationId}/read`, {});
   }
 
   markAllAsRead(): Observable<any> {
-    return this.http.put(`${this.notificationApiUrl}/read-all`, {});
+    return this.http.patch(`${this.notificationApiUrl}/read-all`, {});
   }
 
   refreshNotifications(): void {
